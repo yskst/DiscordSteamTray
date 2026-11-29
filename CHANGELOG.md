@@ -4,6 +4,15 @@ Notable changes for each release are recorded here. Release headings use the ver
 
 ## [Unreleased]
 
+### Added
+
+- Add unit tests for settings validation and Steam persona-state mapping.
+
+### Changed
+
+- Organize application code into responsibility-based folders.
+- Move the application project and source folders under `src/`.
+
 ## [2.0.0] - 2026-11-24
 
 ### Added

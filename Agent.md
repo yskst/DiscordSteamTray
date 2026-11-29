@@ -8,11 +8,14 @@
 
 ## Architecture
 
-- `Program.cs` loads the saved settings and starts `TrayApplicationContext`.
-- `TrayApplicationContext.cs` owns the tray icon, Discord.Net client, Steam polling loop, and service shutdown.
-- `SettingsForm.cs` and `SettingsHelpForm.cs` provide the settings UI and setup instructions.
-- `SettingsStore.cs` protects settings with Windows DPAPI for the current user. `TraySettings.cs` validates values.
-- `StartupManager.cs` toggles per-user Windows logon startup through the current user's Run registry key.
+- `src\DiscordSteamTray\Application\Program.cs` loads the saved settings and starts `TrayApplicationContext`.
+- `src\DiscordSteamTray\Application\TrayApplicationContext.cs` owns the tray icon, Discord.Net client, Steam polling loop, and service shutdown.
+- `src\DiscordSteamTray\Configuration\` contains the settings model and DPAPI-protected persistence.
+- `src\DiscordSteamTray\Platform\StartupManager.cs` toggles per-user Windows logon startup through the current user's Run registry key.
+- `src\DiscordSteamTray\Services\` contains Steam persona-state mapping.
+- `src\DiscordSteamTray\UI\` contains the settings UI and setup instructions.
+- `src\DiscordSteamTray\DiscordSteamTray.csproj` is the application project.
+- `tests\DiscordSteamTray.Tests\` contains unit tests for configuration validation and status mapping.
 - `.github/workflows/windows-build.yml` builds the self-contained Windows x64 executable and creates releases for version tags.
 
 ## Security and assets
@@ -36,13 +39,19 @@
 Run a Release build:
 
 ```powershell
-dotnet build .\DiscordSteamTray.csproj -c Release
+dotnet build .\src\DiscordSteamTray\DiscordSteamTray.csproj -c Release
+```
+
+Run unit tests:
+
+```powershell
+dotnet test .\tests\DiscordSteamTray.Tests\DiscordSteamTray.Tests.csproj -c Release
 ```
 
 Publish the self-contained Windows x64 executable:
 
 ```powershell
-dotnet publish .\DiscordSteamTray.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:DebugType=None -o .\publish
+dotnet publish .\src\DiscordSteamTray\DiscordSteamTray.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:DebugType=None -o .\publish
 ```
 
 Build output and publish directories are ignored by Git. Do not remove or overwrite a running executable; use a separate output directory when it is locked.

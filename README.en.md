@@ -4,6 +4,16 @@ A .NET 10 Windows Forms application that displays Discord and Steam presence in 
 
 This project is licensed under the [MIT License](./LICENSE).
 
+## Project structure
+
+- `src\DiscordSteamTray\`: application and project file
+- `src\DiscordSteamTray\Application\`: application startup and tray lifecycle
+- `src\DiscordSteamTray\Configuration\`: settings model and encrypted persistence
+- `src\DiscordSteamTray\Platform\`: Windows-specific features (launch at sign-in)
+- `src\DiscordSteamTray\Services\`: Steam persona-state mapping
+- `src\DiscordSteamTray\UI\`: settings and help windows
+- `tests\DiscordSteamTray.Tests\`: unit tests
+
 ## Important: Windows SmartScreen warning on first launch
 
 The distributed executable is not code-signed, so Windows may show **"Windows protected your PC"** the first time you run it. This warning means Windows Defender SmartScreen could not verify the publisher.
@@ -26,26 +36,32 @@ Discord Invisible is shown as Offline. Steam persona states 4 (Snooze) maps to A
 Run from source:
 
 ```powershell
-dotnet run --project .\DiscordSteamTray.csproj
+dotnet run --project .\src\DiscordSteamTray\DiscordSteamTray.csproj
 ```
 
 Build the Release configuration:
 
 ```powershell
-dotnet build .\DiscordSteamTray.csproj -c Release
+dotnet build .\src\DiscordSteamTray\DiscordSteamTray.csproj -c Release
 ```
 
-Output: `bin\Release\net10.0-windows\DiscordSteamTray.exe`
+Output: `src\DiscordSteamTray\bin\Release\net10.0-windows\DiscordSteamTray.exe`
+
+Run unit tests:
+
+```powershell
+dotnet test .\tests\DiscordSteamTray.Tests\DiscordSteamTray.Tests.csproj -c Release
+```
 
 Publish a self-contained, single-file Windows x64 executable:
 
 ```powershell
-dotnet publish .\DiscordSteamTray.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:DebugType=None -o .\publish
+dotnet publish .\src\DiscordSteamTray\DiscordSteamTray.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:DebugType=None -o .\publish
 ```
 
 Run `publish\DiscordSteamTray.exe` directly. The published executable is self-contained and does not require the .NET SDK. Use the tray icon's context menu to refresh statuses, open settings, or exit. Saving changed settings restarts the app to apply them. Enable **Start automatically when I sign in to Windows** in settings to launch it at sign-in for the current Windows user; administrator privileges are not required.
 
-GitHub Actions publishes the Windows x64 executable on pushes to `main`, pull requests targeting `main`, and manual runs from the Actions tab. After a successful run, download `DiscordSteamTray-win-x64` from the run's Artifacts section.
+GitHub Actions runs the unit tests and publishes the Windows x64 executable on pushes to `main`, pull requests targeting `main`, and manual runs from the Actions tab. After a successful run, download `DiscordSteamTray-win-x64` from the run's Artifacts section.
 
 ### Creating a GitHub Release
 

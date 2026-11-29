@@ -4,6 +4,16 @@ Windows の通知領域に Discord と Steam のステータスを表示する .
 
 このプロジェクトのライセンスは [MIT License](./LICENSE) です。
 
+## プロジェクト構成
+
+- `src\DiscordSteamTray\`: アプリ本体とプロジェクトファイル
+- `src\DiscordSteamTray\Application\`: アプリケーションの起動とトレイ常駐処理
+- `src\DiscordSteamTray\Configuration\`: 設定モデルと暗号化保存
+- `src\DiscordSteamTray\Platform\`: Windows 固有機能（ログイン時の自動起動）
+- `src\DiscordSteamTray\Services\`: Steam のプレゼンス状態変換
+- `src\DiscordSteamTray\UI\`: 設定画面とヘルプ画面
+- `tests\DiscordSteamTray.Tests\`: 単体テスト
+
 ## 重要: 初回起動時の Windows SmartScreen 警告
 
 配布している EXE はコード署名されていないため、初回実行時に「Windows によって PC が保護されました」と表示されることがあります。これは Windows Defender SmartScreen が発行元を確認できない場合の警告です。
@@ -24,28 +34,34 @@ Bot は対象ユーザーが参加している Guild に所属している必要
 開発実行:
 
 ```powershell
-dotnet run --project .\DiscordSteamTray.csproj
+dotnet run --project .\src\DiscordSteamTray\DiscordSteamTray.csproj
 ```
 
 Release ビルド:
 
 ```powershell
-dotnet build .\DiscordSteamTray.csproj -c Release
+dotnet build .\src\DiscordSteamTray\DiscordSteamTray.csproj -c Release
 ```
 
-出力先: `bin\Release\net10.0-windows\DiscordSteamTray.exe`
+出力先: `src\DiscordSteamTray\bin\Release\net10.0-windows\DiscordSteamTray.exe`
+
+単体テスト:
+
+```powershell
+dotnet test .\tests\DiscordSteamTray.Tests\DiscordSteamTray.Tests.csproj -c Release
+```
 
 Windows x64 向け自己完結型の単一実行ファイルを発行:
 
 ```powershell
-dotnet publish .\DiscordSteamTray.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:DebugType=None -o .\publish
+dotnet publish .\src\DiscordSteamTray\DiscordSteamTray.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:DebugType=None -o .\publish
 ```
 
 `publish` 内の `DiscordSteamTray.exe` を実行してください。初回起動時に設定画面が表示されます。以降はトレイアイコンを右クリックして「設定...」から変更できます。設定変更後はアプリが再起動して新しい値を適用します。「今すぐ更新」で両サービスを再取得し、「終了」で接続を閉じて終了します。
 
 設定画面の **Start automatically when I sign in to Windows** を有効にすると、現在の Windows ユーザーのログイン時にアプリを起動します。管理者権限は不要です。
 
-GitHub Actions は `main` への push、`main` 向け Pull Request、または Actions タブからの手動実行で Windows x64 版を発行します。完了後、実行結果の Artifacts から `DiscordSteamTray-win-x64` をダウンロードできます。
+GitHub Actions は `main` への push、`main` 向け Pull Request、または Actions タブからの手動実行で単体テストと Windows x64 ビルドを実行します。完了後、実行結果の Artifacts から `DiscordSteamTray-win-x64` をダウンロードできます。
 
 ### GitHub Release の作成
 

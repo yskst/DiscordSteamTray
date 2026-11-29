@@ -285,7 +285,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 throw new InvalidOperationException("The Steam API response did not include a status for the target player.");
             }
 
-            PostSteamStatus(MapSteamStatus(state));
+            PostSteamStatus(SteamStatusMapper.Map(state));
         }
         finally
         {
@@ -363,7 +363,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private void UpdateTrayDisplay()
     {
         string discordText = FormatDiscordStatus(_discordStatus);
-        string steamText = FormatSteamStatus(_steamStatus);
+        string steamText = SteamStatusMapper.Format(_steamStatus);
         _notifyIcon.Text = $"Discord: {discordText} / Steam: {steamText}";
 
         Icon nextIcon = CreateStatusIcon(GetDiscordColor(_discordStatus), GetSteamColor(_steamStatus));
@@ -466,25 +466,6 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _ => "Offline"
     };
 
-    private static string FormatSteamStatus(SteamStatus status) => status switch
-    {
-        SteamStatus.Online => "Online",
-        SteamStatus.Away => "Away",
-        SteamStatus.Busy => "Busy",
-        SteamStatus.Offline => "Offline",
-        _ => "Unknown"
-    };
-
-    private static SteamStatus MapSteamStatus(int state) => state switch
-    {
-        0 => SteamStatus.Offline,
-        1 => SteamStatus.Online,
-        2 => SteamStatus.Busy,
-        3 or 4 => SteamStatus.Away,
-        5 or 6 => SteamStatus.Online,
-        _ => SteamStatus.Offline
-    };
-
     private async Task ExitAsync()
     {
         if (_isExiting)
@@ -582,13 +563,4 @@ internal sealed class TrayApplicationContext : ApplicationContext
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(IntPtr handle);
-
-    private enum SteamStatus
-    {
-        Unknown,
-        Offline,
-        Online,
-        Away,
-        Busy
-    }
 }
